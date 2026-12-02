@@ -1,0 +1,53 @@
+@import url('./sky.css');
+
+/* Keep the original sky palette. The native surface is transparent, so only
+   this rounded outline is visible; no opaque rectangular layer sits below it. */
+:root{font-family:'Segoe UI','Microsoft YaHei UI','Microsoft YaHei',sans-serif}
+html,body{background:transparent}
+.app-shell{max-width:none;width:100%;height:100vh;margin:0;border-radius:34px;box-shadow:inset 0 1px 0 #ffffffee,inset 0 -1px 0 #f4fcff99;overflow:hidden}
+.brand-mark img{width:27px;height:27px;display:block}
+.brand-mark{display:grid;place-items:center;flex-shrink:0}
+.about-logo{background:transparent}
+.about-logo img{display:block;width:64px;height:64px;margin:auto}
+.sheet-lower-grid{grid-template-columns:1fr}
+.gauge-sheet.single-provider{grid-template-columns:minmax(0,580px);justify-content:center}
+.limits-grid.single-provider{grid-template-columns:minmax(0,640px);justify-content:center}
+
+/* Preserve the original separate rounded quota panels and paired-dial scale.
+   Both services stay in the sky palette; the inner weekly ring is quieter. */
+:root{--quota-short:#5aaee0;--quota-week:#9aafe1;--quota-track:#6dacc31c;--quota-week-track:#8b9cc61a}
+.gauge-sheet{gap:18px;border:0}
+.gauge-provider.quota-card{padding:20px 22px 18px;border:1px solid #ffffffeb;border-radius:34px;background:linear-gradient(145deg,#f8fdffdc,#e7f5ffb8);box-shadow:inset 0 1px 0 #fff,0 10px 25px -18px #32568830}
+.gauge-provider.quota-card.antigravity{background:linear-gradient(145deg,#f9fcffdc,#eaf1ffb8)}
+.gauge-provider+.gauge-provider{border-left:1px solid #ffffffeb}
+.gauge-meta{margin-bottom:13px}
+.dial-area{width:192px;height:192px}
+.paired-dial path{stroke-linecap:round;stroke-width:7}
+.dial-track{stroke:var(--quota-track)}
+.dial-track.inner{stroke:var(--quota-week-track)}
+.dial-progress{stroke:var(--quota-short)}
+.dial-progress.inner{stroke:var(--quota-week)}
+.dial-readout{top:49px;left:25px;right:25px;color:#256e98}
+.dial-primary{font-size:25px;letter-spacing:-.6px}
+.dial-secondary{font-size:19px;color:#526b9b}
+.dial-readout small{font-size:12px}
+.dial-refresh{left:82px;bottom:8px}
+.dial-legend i{background:var(--quota-short)}
+.dial-legend .inner i{background:var(--quota-week)}
+.gauge-provider-name{font-size:20px;margin-top:9px}
+.gauge-group{margin:8px 0 12px}
+.gauge-resets{gap:6px;margin-bottom:18px}
+.gauge-freshness{margin-top:13px}
+.limits-grid .quota-card{border:1px solid #ffffffeb;background:linear-gradient(145deg,#f8fdffdc,#e7f5ffb8);box-shadow:inset 0 1px 0 #fff,0 10px 25px -18px #32568830}
+.limits-grid .quota-card.antigravity{background:linear-gradient(145deg,#f9fcffdc,#eaf1ffb8)}
+.quota-bar>span,.antigravity .quota-bar>span,.meter-segment>span,.antigravity .meter-segment>span{background:var(--quota-short)}
+.dial-progress.low,.dial-progress.inner.low,.quota-bar.low>span,.window-meter.low .meter-segment>span{stroke:var(--warn);background:var(--warn)}
+.dial-progress.critical,.dial-progress.inner.critical{stroke:var(--down)}
+.dial-progress.unknown,.dial-progress.inner.unknown,.dial-progress[stroke-dashoffset="100"]{stroke:transparent}
+body.solid .gauge-provider.quota-card,body.solid .limits-grid .quota-card{background:#f2faff}
+@media(max-height:740px){.gauge-provider.quota-card{padding:14px 18px}.gauge-meta{margin-bottom:5px}.dial-area{width:164px;height:164px}.dial-readout{top:37px}.dial-primary{font-size:22px}.dial-secondary{font-size:17px}.dial-refresh{left:68px;bottom:3px}.gauge-resets{margin-bottom:12px}.gauge-freshness{margin-top:9px}}
+@media(max-width:740px){.gauge-sheet{gap:12px}.gauge-provider.quota-card{padding-left:12px;padding-right:12px}}
+@media(prefers-reduced-transparency:reduce){.gauge-provider.quota-card,.limits-grid .quota-card{background:#f2faff}}
+::selection{background:#a4d9f3;color:#224b65}
+input,textarea{caret-color:#276c97}
+@media(max-width:700px){.app-shell{border-radius:28px}}

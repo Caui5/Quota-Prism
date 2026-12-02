@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Quota Prism</title><link id="app-theme" rel="stylesheet" href="liquid.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-toolbar">
+      <div class="brand"><div class="brand-mark"><img src="prism.svg" alt=""></div><div>Quota<span>Prism</span><small>额度监控与自动继续</small></div></div>
+      <div class="toolbar-right"><div class="toolbar-sync"><span class="status-dot" id="sidebar-status-dot"></span><span id="sidebar-sync-status">正在连接服务</span><span id="sidebar-sync-icon"></span></div><div class="window-controls"><button id="minimize" aria-label="最小化"></button><button id="close" aria-label="收起到菜单栏"></button></div></div>
+    </header>
+      <nav class="view-tabs" aria-label="主导航">
+        <button data-view="overview" class="nav-item active" id="nav-overview"></button>
+        <button data-view="limits" class="nav-item" id="nav-limits"></button>
+        <button data-view="jobs" class="nav-item" id="nav-jobs"></button>
+        <button data-view="logs" class="nav-item" id="nav-logs"></button>
+        <button data-view="settings" class="nav-item" id="nav-settings"></button>
+      </nav>
+    <div class="workspace">
+      <div class="titlebar" aria-hidden="true"><span id="crumb">额度总览</span></div>
+      <main id="content" tabindex="-1"></main>
+      <footer><span id="footer-status">正在连接本机应用…</span><span>关闭窗口后仍在菜单栏守候</span></footer>
+    </div>
+  </div>
+  <dialog id="job-dialog" class="glass modal">
+    <form id="job-form">
+      <div class="modal-head"><div><div class="small-label">自动继续</div><h2>添加继续任务</h2></div><button type="button" id="close-dialog" class="icon-button" aria-label="关闭"></button></div>
+      <p class="muted modal-intro">选好项目。额度用完并恢复后，自动发送你的继续消息。</p>
+      <div class="form-grid"><label>服务<select name="provider" id="job-provider"><option value="codex">Codex · ChatGPT 账号</option><option value="antigravity">Antigravity</option></select></label><label>监控的额度分组<select name="groupId" id="job-group" required></select></label></div>
+      <label>项目会话<div class="input-with-action"><select name="threadId" id="job-thread" required><option value="">正在读取会话…</option></select><button type="button" id="reload-threads" class="icon-button" aria-label="刷新会话列表"></button></div></label>
+      <div class="checkline"><label><input type="checkbox" id="manual-id">手动填写会话 ID</label><span id="thread-status" class="muted"></span></div>
+      <div id="manual-fields" hidden><label>会话 ID<input id="manual-thread" placeholder="从原应用复制准确的会话 ID" maxlength="180"></label><label>项目名称<input id="manual-title" placeholder="便于辨认的名字" maxlength="160"></label></div>
+      <label>发送的消息<textarea name="message" rows="3" maxlength="4000" required>继续，按之前的上下文完成当前项目。</textarea></label>
+      <div class="form-grid"><label>恢复后最低剩余额度<div class="number-input"><input type="number" name="minRemaining" min="1" max="100" value="1" required><span>%</span></div></label><label class="switch-field"><span>每次耗尽后都继续</span><input type="checkbox" name="repeat" role="switch"><small>关闭时只执行一次</small></label></div>
+      <div class="info-note" id="job-note">只有检测到额度耗尽，并确认短时与周额度均已恢复，才会发送消息。默认只执行一次。</div>
+      <p id="form-error" class="error-text" role="alert"></p>
+      <div class="modal-actions"><button type="button" id="cancel-dialog" class="button secondary">取消</button><button type="submit" class="button primary" id="save-job">启用自动继续</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast glass" role="status" aria-live="polite"></div>
+  <script src="dashboard.js"></script><script src="quota-sheet.js"></script><script src="app.js"></script>
+</body>
+</html>
