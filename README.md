@@ -144,8 +144,5 @@ tests/      额度判断、恢复调度、菜单、偏好与命令发现测试
 docs/       安装说明、演示截图与验证范围
 ```
 
-## 致谢
-
-项目展示与双平台发布组织参考 [GPT-Niang](https://github.com/T7moris/GPT-Niang)。双环额度面板的布局方向参考 [AIQuota](https://github.com/niederme/ai-quota)。
 
 这是独立的本地工具。Codex、Antigravity 及相关商标属于各自所有者。
