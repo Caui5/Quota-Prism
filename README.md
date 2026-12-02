@@ -8,7 +8,7 @@
 
 Windows / macOS · 双环额度面板 · 系统托盘 / 菜单栏常驻 · 本机 CLI 登录 · 当前版本 **1.5.0**
 
-[下载最新版](https://github.com/Caui5/Quota-Prism/releases/latest) · [Windows 使用](docs/windows.md) · [MacBook 使用](docs/macos.md) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/Caui5/Quota-Prism/issues/new/choose)
+[下载最新版](https://github.com/Caui5/Quota-Prism/releases/latest) · [Windows 使用](docs/windows.md) · [MacBook 使用](docs/macos.md) · [Mac 界面](#macos-界面预览) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/Caui5/Quota-Prism/issues/new/choose)
 
 ![Windows 额度总览](docs/images/windows-overview.png)
 
@@ -78,6 +78,43 @@ Windows 尚未进行发布者数字签名；Mac 为本地 ad-hoc 签名，未进
 | 内置运行环境 | Electron / Chromium / Node.js | Node.js，网页由系统 WebKit 渲染 |
 
 macOS 下载沿用项目现有 1.5.0 arm64 DMG；Windows 下载为本次移植和验证的 1.5.0 便携构建。两端保留各自的原生窗口与菜单体验。
+
+## macOS 界面预览
+
+本地 macOS 1.5.0 的深色玻璃界面：蓝紫双色额度环、独立的服务显示设置，以及原生菜单栏展开面板。以下图片均使用演示数据。
+
+![macOS 额度总览：Codex 与 Antigravity 双环仪表](docs/images/macos-overview.png)
+
+<table>
+  <tr><th>仅显示 Codex</th><th>原生菜单栏额度速览</th></tr>
+  <tr>
+    <td valign="top"><img src="docs/images/macos-codex-only.png" alt="macOS 仅显示 Codex：单卡片布局与自动继续任务" width="640"></td>
+    <td valign="top"><img src="docs/images/macos-menubar-panel.png" alt="macOS 菜单栏展开面板：剩余额度、重置时间和刷新入口" width="300"></td>
+  </tr>
+</table>
+
+<details>
+<summary>更多 Mac 界面：额度详情、自动继续、偏好设置和新建任务</summary>
+
+### 额度详情
+
+![macOS 额度详情：各模型分组的短时额度与周额度](docs/images/macos-limits.png)
+
+### 自动继续
+
+![macOS 自动继续：示例项目的等待与循环任务](docs/images/macos-jobs.png)
+
+### 偏好设置
+
+![macOS 偏好设置：选择显示的 AI 服务、同步间隔及运行选项](docs/images/macos-settings.png)
+
+### 新建任务
+
+![macOS 新建自动继续任务：服务、模型分组、会话和继续消息](docs/images/macos-new-task.png)
+
+</details>
+
+截图由本地 Mac 应用的 WebKit 界面和原生 AppKit 面板渲染生成；没有查询真实账号、读取个人任务或发送继续消息。复现方法见 [Mac 截图说明](docs/macos.md#重新生成文档截图)。
 
 ## 自动继续的边界
 
