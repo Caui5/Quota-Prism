@@ -6,6 +6,8 @@ const root=path.resolve(__dirname,'..');
 const out=path.join(root,'artifacts/windows');fs.mkdirSync(out,{recursive:true});
 const data=fs.mkdtempSync(path.join(out,'qa-data-'));
 const exe=process.env.QUOTA_GLASS_EXE;
+const checkScheduledRefresh=process.env.QUOTA_EXPECT_SCHEDULED_REFRESH==='1';
+if(checkScheduledRefresh)fs.writeFileSync(path.join(data,'state.json'),JSON.stringify({settings:{pollSeconds:30}}));
 const env={...process.env,QUOTA_GLASS_DATA:data};delete env.ELECTRON_RUN_AS_NODE;
 (async()=>{
  let app;
@@ -24,6 +26,19 @@ const env={...process.env,QUOTA_GLASS_DATA:data};delete env.ELECTRON_RUN_AS_NODE
   assert.equal(state.jobs.length,0);assert.equal(await page.evaluate(()=>window.quota.platform),'win32');
   const providers=Object.fromEntries(Object.entries(state.providers).map(([id,p])=>[id,{status:p.status,groups:p.groups?.length||0,error:p.error}]));
   if(process.env.QUOTA_EXPECT_CONNECTED==='1')for(const p of Object.values(providers))assert.equal(p.status,'connected',p.error);
+  if(checkScheduledRefresh){
+   const updatedAt=state.providers.antigravity.updatedAt;
+   assert.equal(state.providers.antigravity.status,'connected');
+   const nextRefreshDeadline=Date.now()+55000;
+   let next;
+   while(Date.now()<nextRefreshDeadline){
+    next=(await page.evaluate(()=>window.quota.state())).data;
+    if(!next.polling&&next.providers.antigravity.updatedAt!==updatedAt)break;
+    await new Promise(resolve=>setTimeout(resolve,250));
+   }
+   assert.equal(next.providers.antigravity.status,'connected');
+   assert.notEqual(next.providers.antigravity.updatedAt,updatedAt,'Antigravity quota should refresh again on schedule');
+  }
   await page.screenshot({path:path.join(out,'overview.png')});
   const appearance=await app.evaluate(async({BrowserWindow})=>{
    const w=BrowserWindow.getAllWindows()[0],capture=await w.webContents.capturePage(),pixels=capture.getBitmap(),{width,height}=capture.getSize();
@@ -36,7 +51,7 @@ const env={...process.env,QUOTA_GLASS_DATA:data};delete env.ELECTRON_RUN_AS_NODE
    await page.locator(`#nav-${view}`).click();
    await page.screenshot({path:path.join(out,view+'.png')});
   }
-  assert.ok((await page.locator('#content').innerText()).includes('1.5.0 · Windows'));
+  assert.ok((await page.locator('#content').innerText()).includes(require('../package.json').version+' · Windows'));
   assert.ok(!(await page.locator('#content').innerText()).includes('原生 WebKit'));
   await page.selectOption('[name="providerDisplay"]','codex');
   await page.selectOption('[name="pollSeconds"]','600');
@@ -75,7 +90,7 @@ const env={...process.env,QUOTA_GLASS_DATA:data};delete env.ELECTRON_RUN_AS_NODE
   assert.deepEqual(restored.settings.visibleProviders,['codex']);assert.equal(restored.settings.pollSeconds,600);
   assert.equal(restored.jobs.length,0);assert.equal(await page.evaluate(()=>document.body.classList.contains('solid')),true);
   assert.deepEqual(errors,[]);
-  const result={artifact:exe||'source',providers,lifecycle,appearance,skyPalette:true,settingsPersisted:true,closeToTray:true,minimize:true,compactOverflow:false,errors};
+  const result={artifact:exe||'source',providers,lifecycle,appearance,skyPalette:true,settingsPersisted:true,closeToTray:true,minimize:true,compactOverflow:false,scheduledRefreshChecked:checkScheduledRefresh,errors};
   fs.writeFileSync(path.join(out,exe?'packaged-result.json':'source-result.json'),JSON.stringify(result,null,2));
   console.log(JSON.stringify(result,null,2));
  }finally{if(app)await app.close();}

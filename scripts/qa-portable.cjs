@@ -9,7 +9,7 @@ fs.mkdirSync(out,{recursive:true});
  const server=net.createServer();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const port=server.address().port;await new Promise(resolve=>server.close(resolve));
  const env={...process.env,QUOTA_GLASS_DATA:fs.mkdtempSync(path.join(out,'qa-portable-'))};delete env.ELECTRON_RUN_AS_NODE;
- const executable=process.env.QUOTA_PORTABLE_EXE||path.join(root,'dist/Quota-Prism-1.5.0-windows-x64.exe');
+ const executable=process.env.QUOTA_PORTABLE_EXE||path.join(root,`dist/Quota-Prism-${require('../package.json').version}-windows-x64.exe`);
  const child=spawn(executable,[`--remote-debugging-port=${port}`,'--hidden'],{env,windowsHide:true,stdio:'ignore'});
  let browser;let exited=false;child.once('exit',()=>exited=true);child.on('error',()=>{});
  try{

@@ -16,7 +16,7 @@ if(isMac)nativeTheme.themeSource='dark';
 // Finder launches with a minimal PATH. Include standard CLI install locations.
 if(isMac)process.env.PATH=[path.join(app.getPath('home'),'.local/bin'),'/opt/homebrew/bin','/usr/local/bin',process.env.PATH].filter(Boolean).join(path.delimiter);
 let window,tray,trayMenu,timer,engine,quitting=false,blocker=null;
-function publicState(){return engine.state;}
+function publicState(){return {...engine.state,appVersion:app.getVersion()};}
 async function refreshAll(){
   await engine.refresh();
 }
@@ -46,7 +46,10 @@ function updateTrayMenu(){
   }));
 }
 async function start(){
-  const codex=new CodexClient(),antigravity=new AntigravityClient();
+  const quotaReader=process.platform==='win32'
+    ?path.join(app.isPackaged?process.resourcesPath:path.join(__dirname,'../artifacts/windows-tools'),'quota-reader.exe')
+    :undefined;
+  const codex=new CodexClient(),antigravity=new AntigravityClient(undefined,{quotaReader});
   const store=new Store(path.join(app.getPath('userData'),'state.json'));
   engine=new Engine(store,{codex:{usage:async()=>normalizeCodex(await codex.usage()),threads:()=>codex.threads(),resume:(...args)=>codex.resume(...args),request:(...args)=>codex.request(...args)},antigravity},broadcast);
   codex.on('notification',msg=>{

@@ -31,17 +31,38 @@ function parseStreamResult(msg){
   return {type:failed?'error':'completed',message};
 }
 class AntigravityClient {
-  constructor(binary){this.binary=discoverAgy(binary);this.running=new Map();}
+  constructor(binary,{quotaReader}={}){
+    this.binary=discoverAgy(binary);
+    this.quotaReader=quotaReader;
+    this.running=new Map();
+    this.usageProcess=null;
+  }
   async usage(){
+    const args=['-p','/usage','--output-format','json','--print-timeout','25s'];
+    const options={windowsHide:true,timeout:35000,maxBuffer:2*1024*1024};
+    if(this.quotaReader){
+      // CLI updates belong to an interactive Antigravity session.
+      options.env={...process.env,AGY_CLI_DISABLE_AUTO_UPDATE:'true'};
+    }
     let stdout;
-    try{({stdout}=await run(this.binary,['-p','/usage','--output-format','json','--print-timeout','25s'],{windowsHide:true,timeout:35000,maxBuffer:2*1024*1024}));}
+    try{
+      const request=this.quotaReader
+        ?run(this.quotaReader,[this.binary,...args],options)
+        :run(this.binary,args,options);
+      this.usageProcess=request.child;
+      request.child.stdin?.end();
+      ({stdout}=await request);
+    }
     catch(error){
-      if(error.code==='ENOENT')throw new Error('未找到 Antigravity 配套命令，请打开并更新 Antigravity 桌面端，或通过 QUOTA_AGY_PATH 指定 agy 路径');
+      if(error.code==='ENOENT'&&this.quotaReader)throw new Error('Windows 额度查询组件缺失，请重新下载 Quota Prism');
+      if(error.code==='ENOENT'||/quota-reader: CLI not found/i.test(error.stderr||''))throw new Error('未找到 Antigravity 配套命令，请打开并更新 Antigravity 桌面端，或通过 QUOTA_AGY_PATH 指定 agy 路径');
       // execFile errors contain raw stderr, including CLI authentication URLs.
       // Keep those account-related details out of the UI and saved state.
       if(/not logged|authentication|unauthenticated/i.test(error.stderr||''))throw new Error('Antigravity 尚未登录或登录已过期，请在原应用完成登录后刷新额度');
       if(error.killed)throw new Error('Antigravity 额度读取超时，请确认网络连接后重试');
       throw new Error('Antigravity 额度读取失败，请在原应用检查连接与登录状态后重试');
+    }finally{
+      this.usageProcess=null;
     }
     let raw;try{raw=JSON.parse(stdout.trim());}catch{throw new Error('Antigravity 返回了无法识别的额度数据');}
     return normalizeAntigravity(raw);
@@ -103,6 +124,10 @@ class AntigravityClient {
     return {pid:child.pid,pendingAck:true};
   }
   stop(id){this.running.get(id)?.kill();this.running.delete(id);}
-  close(){for(const p of this.running.values())p.kill();this.running.clear();}
+  close(){
+    this.usageProcess?.kill();
+    for(const p of this.running.values())p.kill();
+    this.running.clear();
+  }
 }
 module.exports={AntigravityClient,normalizeAntigravity,discoverAgy,parseStreamResult};
