@@ -6,7 +6,7 @@
 
 面向 Codex 与 Antigravity 的本地额度监控工具。选择项目会话后，软件会在观察到额度耗尽、再确认额度恢复时，自动发送你设置的继续消息。
 
-Windows / macOS · 双环额度面板 · 系统托盘 / 菜单栏常驻 · 本机 CLI 登录 · 当前版本 **1.5.0**
+Windows / macOS · 双环额度面板 · 系统托盘 / 菜单栏常驻 · 本机 CLI 登录 · 当前版本 **1.5.2**
 
 [下载最新版](https://github.com/Caui5/Quota-Prism/releases/latest) · [Windows 使用](docs/windows.md) · [MacBook 使用](docs/macos.md) · [Mac 界面](#macos-界面预览) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/Caui5/Quota-Prism/issues/new/choose)
 
@@ -49,14 +49,14 @@ flowchart LR
 
 在 [Release](https://github.com/Caui5/Quota-Prism/releases/latest) 的 Assets 中选择自己的系统。两个平台的包均内置运行时，普通使用无需安装 Node.js。
 
-| 平台 | 下载文件 | 体积约 | 使用方式 |
-| --- | --- | --- | --- |
-| Windows 10 / 11 · x64 | [Quota-Prism-1.5.0-windows-x64.exe](https://github.com/Caui5/Quota-Prism/releases/download/v1.5.0/Quota-Prism-1.5.0-windows-x64.exe) | 94.8 MB | 放到固定文件夹，双击运行 |
-| MacBook / Mac · Apple 芯片 · macOS 13.5+ | [Quota-Prism-1.5.0-mac-arm64.dmg](https://github.com/Caui5/Quota-Prism/releases/download/v1.5.0/Quota-Prism-1.5.0-mac-arm64.dmg) | 27.6 MB | 打开 DMG，将应用拖到 Applications |
+| 平台 | 下载文件 | 使用方式 |
+| --- | --- | --- |
+| Windows 10 / 11 · x64 | [Quota-Prism-1.5.2-windows-x64.exe](https://github.com/Caui5/Quota-Prism/releases/download/v1.5.2/Quota-Prism-1.5.2-windows-x64.exe) | 放到固定文件夹，双击运行 |
+| MacBook / Mac · Apple 芯片 · macOS 13.5+ | [Quota-Prism-1.5.2-mac-arm64.dmg](https://github.com/Caui5/Quota-Prism/releases/download/v1.5.2/Quota-Prism-1.5.2-mac-arm64.dmg) | 打开 DMG，将应用拖到 Applications |
 
 Mac 版目前为 **Apple Silicon / arm64**，未提供 Intel Mac 构建。Windows 版为 **x64**。
 
-Windows 尚未进行发布者数字签名；Mac 为本地 ad-hoc 签名，未进行 Apple Developer ID 签名或公证。若系统阻止打开，请先确认下载来源并核对 Release 中的 SHA-256；Mac 首次打开方式见 [Apple 官方说明](https://support.apple.com/zh-cn/102445)。
+Windows 尚未进行发布者数字签名；Mac 为本地 ad-hoc 签名，未进行 Apple Developer ID 签名或公证。若系统阻止打开，请先确认下载来源并核对 [SHA256SUMS.txt](https://github.com/Caui5/Quota-Prism/releases/download/v1.5.2/SHA256SUMS.txt)。Mac 首次打开方式见 [Apple 官方说明](https://support.apple.com/zh-cn/102445)。
 
 ### 使用前准备
 
@@ -66,7 +66,7 @@ Windows 尚未进行发布者数字签名；Mac 为本地 ad-hoc 签名，未进
 
 ## 双平台功能与实现
 
-| 能力 | Windows 1.5.0 | macOS 1.5.0 |
+| 能力 | Windows 1.5.2 | macOS 1.5.2 |
 | --- | --- | --- |
 | Codex / Antigravity 额度与模型分组 | 支持 | 支持 |
 | 额度恢复后自动继续指定对话 | 支持 | 支持 |
@@ -77,11 +77,11 @@ Windows 尚未进行发布者数字签名；Mac 为本地 ad-hoc 签名，未进
 | 界面 | 淡天蓝、独立圆角面板、双环仪表 | 原生 AppKit + WebKit 深色玻璃界面 |
 | 内置运行环境 | Electron / Chromium / Node.js | Node.js，网页由系统 WebKit 渲染 |
 
-macOS 下载沿用项目现有 1.5.0 arm64 DMG；Windows 下载为本次移植和验证的 1.5.0 便携构建。两端保留各自的原生窗口与菜单体验。
+1.5.2 更新了双平台的额度面板、任务状态和表单样式。Windows 便携版也包含 1.5.1 的后台刷新修复，避免 Antigravity 的后台查询拉起额外的终端窗口。
 
 ## macOS 界面预览
 
-本地 macOS 1.5.0 的深色玻璃界面：蓝紫双色额度环、独立的服务显示设置，以及原生菜单栏展开面板。以下图片均使用演示数据。
+macOS 1.5.2 使用深色玻璃界面，提供蓝紫双色额度环、独立的服务显示设置和原生菜单栏展开面板。以下图片均使用演示数据。
 
 ![macOS 额度总览：Codex 与 Antigravity 双环仪表](docs/images/macos-overview.png)
 
@@ -114,7 +114,7 @@ macOS 下载沿用项目现有 1.5.0 arm64 DMG；Windows 下载为本次移植�
 
 </details>
 
-截图由本地 Mac 应用的 WebKit 界面和原生 AppKit 面板渲染生成；没有查询真实账号、读取个人任务或发送继续消息。复现方法见 [Mac 截图说明](docs/macos.md#重新生成文档截图)。
+截图由 Mac 应用的 WebKit 界面和原生 AppKit 面板渲染生成。复现步骤见 [Mac 截图说明](docs/macos.md#重新生成文档截图)。
 
 ## 自动继续的边界
 

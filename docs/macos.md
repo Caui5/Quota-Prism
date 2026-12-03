@@ -2,14 +2,14 @@
 
 当前提供 Apple 芯片 Mac 的 arm64 版本，最低 macOS 13.5。Intel Mac 尚无对应构建。
 
-1. 下载 `Quota-Prism-1.5.0-mac-arm64.dmg`。
+1. 下载 [Quota-Prism-1.5.2-mac-arm64.dmg](https://github.com/Caui5/Quota-Prism/releases/download/v1.5.2/Quota-Prism-1.5.2-mac-arm64.dmg)。
 2. 打开 DMG，把 Quota Prism 拖入 Applications。
 3. 打开应用，并确认本机 Codex / Antigravity CLI 已登录。
 4. 在菜单栏查看额度，或打开主窗口添加自动继续任务。
 
 菜单栏显示各服务首个分组的短时剩余额度。单击展开原生额度面板，右键打开菜单。关闭主窗口后继续监控；可在偏好设置选择仅显示 Codex、仅显示 Antigravity 或两项同时显示。
 
-本版使用 AppKit、系统 WebKit 与内置 Node.js，用户无需另装 Node.js。下载沿用项目现有的 1.5.0 arm64 构建；本次截图补充仅更新文档，不替换 Release 安装包。
+本版使用 AppKit、系统 WebKit 与内置 Node.js，用户无需另装 Node.js。1.5.2 更新了深色界面中的额度面板、任务状态和表单样式。
 
 应用为本地 ad-hoc 签名，没有 Apple Developer ID 签名或公证。首次打开如被系统阻止，请先核对来源与校验值，再按照 [Apple 官方说明](https://support.apple.com/zh-cn/102445) 在系统设置中允许打开。
 
@@ -18,7 +18,7 @@
 
 ## 界面截图
 
-以下为本地 Mac 版界面，全部使用演示数据。
+以下为 Mac 版界面，全部使用演示数据。
 
 ![Mac 额度总览](images/macos-overview.png)
 

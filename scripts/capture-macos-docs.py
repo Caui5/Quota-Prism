@@ -6,8 +6,13 @@ Requires macOS, Xcode Command Line Tools and an installed Mac build.
 from pathlib import Path
 import argparse,json,os,plistlib,shutil,subprocess,tempfile
 ROOT=Path(__file__).resolve().parents[1]
-parser=argparse.ArgumentParser();parser.add_argument('--app',type=Path,default=Path('/Applications/Quota Prism.app'));args=parser.parse_args()
-OUT=ROOT/'docs/images';OUT.mkdir(parents=True,exist_ok=True)
+parser=argparse.ArgumentParser()
+parser.add_argument('--app',type=Path,default=Path('/Applications/Quota Prism.app'))
+parser.add_argument('--output',type=Path,default=ROOT/'docs/images')
+args=parser.parse_args()
+OUT=args.output.resolve()
+OUT.mkdir(parents=True,exist_ok=True)
+SCREENSHOTS=('overview','limits','jobs','settings','codex-only','new-task','menubar-panel')
 FIXED=1796212800000  # 2026-12-02 20:00, Asia/Shanghai
 BACKEND=r'''
 const readline=require('node:readline');
@@ -28,7 +33,35 @@ readline.createInterface({input:process.stdin}).on('line',line=>{
 }).on('close',()=>process.exit(0));broadcast();
 '''
 CAPTURE=r'''
-    func runSelfTest() {window.setContentSize(NSSize(width:1060,height:900));captureDocs(0)}
+    func runSelfTest() {
+        window.setContentSize(NSSize(width:680,height:560))
+        guard let version=Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String else {
+            fatalErrorDialog("Bundle version missing");return
+        }
+        let check="""
+        const initial=await quota.state();
+        if(!initial.ok)throw Error('Fixture state unavailable');
+        window.__quotaReceive({event:'state',data:initial.data});
+        for(const view of ['overview','limits','jobs','logs','settings']){
+          document.querySelector('#nav-'+view).click();
+          await new Promise(resolve=>setTimeout(resolve,50));
+          const content=document.querySelector('#content');
+          if(!content.textContent.trim())throw Error('Empty view: '+view);
+          if(document.documentElement.scrollWidth>innerWidth+1||content.scrollWidth>content.clientWidth+1)
+            throw Error('Horizontal overflow: '+view+' at '+innerWidth+'x'+innerHeight);
+        }
+        const versionText='版本 '+version+' · 原生 WebKit';
+        if(!document.querySelector('#content').textContent.includes(versionText))
+          throw Error('Settings does not display the bundle version '+version);
+        return innerWidth+'x'+innerHeight+': compact layout and bundle version passed';
+        """
+        web.callAsyncJavaScript(check,arguments:["version":version],in:nil,in:.page){result in
+            switch result {
+            case .failure(let error):self.fatalErrorDialog("Screenshot preflight: \(error)")
+            case .success(let value):print("WKWebView:",value);self.captureDocs(0)
+            }
+        }
+    }
     func saveDocs(_ image:NSImage,_ name:String) {
         let scale:CGFloat=image.size.width>800 ? 0.625 : 1
         let size=NSSize(width:image.size.width*scale,height:image.size.height*scale)
@@ -88,15 +121,22 @@ with tempfile.TemporaryDirectory(prefix='quota-macos-docs-') as temp:
  host=temp/'QuotaPrism.swift';host.write_text(source)
  subprocess.run(['xcrun','swiftc','-swift-version','5','-O','-target','arm64-apple-macosx13.5','-framework','AppKit','-framework','WebKit','-framework','ServiceManagement','-framework','IOKit',str(host),str(ROOT/'native/StatusPanel.swift'),str(ROOT/'native/main.swift'),'-o',str(contents/'MacOS/Quota Prism')],check=True)
  subprocess.run(['codesign','--force','--deep','--sign','-','--timestamp=none',str(app)],check=True)
- env=dict(os.environ,QUOTA_GLASS_DATA=str(temp/'isolated-state'),QUOTA_DOCS_OUT=str(OUT))
+ screenshots=temp/'screenshots';screenshots.mkdir()
+ env=dict(os.environ,QUOTA_GLASS_DATA=str(temp/'isolated-state'),QUOTA_DOCS_OUT=str(screenshots))
  subprocess.run([str(contents/'MacOS/Quota Prism'),'--self-test','--hidden'],env=env,check=True,timeout=90)
+ for name in SCREENSHOTS:
+  png=screenshots/f'macos-{name}.png'
+  if not png.is_file() or png.stat().st_size<=24 or not png.read_bytes().startswith(b'\x89PNG\r\n\x1a\n'):
+   raise SystemExit(f'Missing or invalid screenshot: {png.name}')
+  shutil.copy2(png,OUT/png.name)
 # Optional lossless optimization: remove the unused opaque alpha channel.
 try:
  from PIL import Image
 except ImportError:
  pass
 else:
- for png in OUT.glob('macos-*.png'):
+ for name in SCREENSHOTS:
+  png=OUT/f'macos-{name}.png'
   with Image.open(png) as image:
    rgb=image.convert('RGB');profile=image.info.get('icc_profile')
   rgb.save(png,optimize=True,**({'icc_profile':profile} if profile else {}))

@@ -1,0 +1,62 @@
+name: Build macOS
+
+on:
+  push:
+    branches:
+      - release/v1.5.2
+      - release/v1.5.2-macos-26
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Apple Silicon build image
+        type: choice
+        options:
+          - macos-15
+          - macos-26
+        default: macos-15
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ${{ inputs.runner || (endsWith(github.ref_name, '-macos-26') && 'macos-26') || 'macos-15' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build and validate the Apple Silicon app
+        shell: bash
+        run: |
+          test "$(uname -m)" = arm64
+          python3 native/build.py
+          app='dist/Quota Prism.app'
+          version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")
+          node="$app/Contents/Resources/runtime/node"
+          test "$version" = "$("$node" -p 'require("./package.json").version')"
+          test "$("$node" -p 'process.arch')" = arm64
+          "$node" --test tests/*.test.cjs
+
+          filename="Quota-Prism-$version-mac-arm64.dmg"
+          dmg="dist/$filename"
+          out="$RUNNER_TEMP/quota-prism-macos"
+          mkdir -p "$out"
+          hdiutil verify "$dmg"
+          mountpoint=$(mktemp -d "$RUNNER_TEMP/quota-prism-mount.XXXXXX")
+          trap 'hdiutil detach "$mountpoint" >/dev/null 2>&1 || true; rmdir "$mountpoint" || true' EXIT
+          hdiutil attach -readonly -nobrowse -mountpoint "$mountpoint" "$dmg"
+          mounted_app="$mountpoint/Quota Prism.app"
+          test "$(lipo -archs "$mounted_app/Contents/MacOS/Quota Prism")" = arm64
+          codesign --verify --deep --strict --verbose=2 "$mounted_app"
+          python3 scripts/capture-macos-docs.py --app "$mounted_app" --output "$out/screenshots"
+
+          cp "$dmg" "$out/"
+          (cd "$out" && shasum -a 256 "$filename" > SHA256SUMS-macos.txt)
+      - name: Upload verified macOS build and screenshots
+        uses: actions/upload-artifact@v7
+        with:
+          name: quota-prism-macos-arm64
+          path: ${{ runner.temp }}/quota-prism-macos/
+          if-no-files-found: error
+          compression-level: 0

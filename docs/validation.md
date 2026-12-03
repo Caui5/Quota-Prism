@@ -1,23 +1,20 @@
-# 验证范围 · v1.5.0
+# 验证范围 · v1.5.2
+
+本页列出 1.5.2 的验证项目和复现方式。[查看 v1.5.0 的验证记录](https://github.com/Caui5/Quota-Prism/blob/v1.5.0/docs/validation.md)
 
 ## Windows
 
-在 Windows 11 x64 上完成本次移植的验证：
-
-- 34 项单元测试通过，覆盖额度阻塞、实时恢复、缓冲、防重复、异常退出、任务去重、服务显示选择、托盘文本与 Windows CLI 路径。
-- 源码、打包目录程序、最终单文件便携 EXE 均成功启动。
-- Codex 与 Antigravity 本机登录状态下均成功读取真实额度。
-- 总览、额度详情、任务、记录、设置五个页面无脚本错误。
-- 隔离的不存在测试会话 ID 添加、暂停、删除成功，未发送真实消息。
-- 设置重启后保持；关闭收起、最小化和原生托盘刷新通过。
-- 原版独立圆角面板与双环保留，淡天蓝主题显示正常；窗口四角 alpha 均为 0。
-- 680 × 560 窗口检查无页面横向溢出。
+- `npm test` 覆盖额度阻塞、恢复与缓冲、任务去重、异常退出、服务显示选择、托盘文本及 Windows CLI 路径。
+- `node scripts/qa-win-quota-reader.cjs` 检查 Windows 后台额度查询组件的子进程限制、参数和输入输出。
+- `npm run test:win` 检查总览、额度详情、任务、记录和设置页面，以及紧凑窗口、透明圆角、窗口收起和设置持久化。测试使用独立数据目录及不存在的会话 ID。
+- 设置 `QUOTA_EXPECT_CONNECTED=1` 和 `QUOTA_EXPECT_SCHEDULED_REFRESH=1` 后运行 Windows 检查，可在已登录 CLI 的机器上验证 Codex、Antigravity 的真实额度读取及定时刷新。
+- `node scripts/qa-portable.cjs` 检查最终单文件便携 EXE 的启动和额度显示。
 
 ## macOS
 
-发布现有 `Quota-Prism-1.5.0-mac-arm64.dmg`，不修改二进制。原项目随附验证记录包含原生 AppKit / WebKit 页面、双服务连接、任务操作、设置持久化、服务显示选择、签名结构与 DMG 检查。
-
-本次工作在 Windows 上进行，未重新运行 macOS 实机验证。随附原 macOS 源码 ZIP 便于核对该版本来源。仓库同时包含 Windows 移植后的共享源码。
+- 在 Apple 芯片运行器执行共享单元测试，构建原生 AppKit / WebKit 应用，并核对 ARM64 架构、版本号、签名结构和磁盘映像。
+- 用隔离的演示数据检查原生窗口、额度总览及详情、服务选择、自动继续页面、偏好设置和菜单栏面板。复现步骤见 [Mac 截图说明](macos.md#重新生成文档截图)。
+- 若要在已登录 CLI 的 Mac 上验证真实额度读取，可运行 `python3 native/qa.py`。该检查使用隔离数据和测试会话。
 
 ## 尚未覆盖
 
@@ -25,4 +22,4 @@
 - 实际注销 / 登录周期、强制系统睡眠、长期后台稳定性。
 - Windows ARM64 原生包与 Intel Mac 构建。
 
-自动继续的调度边界由模拟测试覆盖。GitHub Actions 的单元测试不会登录账号，不会运行真实自动继续任务。README 截图全部使用演示数据。
+自动继续的调度边界由模拟测试覆盖。GitHub Actions 和文档截图使用演示数据。
