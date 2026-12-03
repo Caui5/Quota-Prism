@@ -51,3 +51,76 @@ body.solid .gauge-provider.quota-card,body.solid .limits-grid .quota-card{backgr
 ::selection{background:#a4d9f3;color:#224b65}
 input,textarea{caret-color:#276c97}
 @media(max-width:700px){.app-shell{border-radius:28px}}
+
+
+/* ── UI polish · sky prism ───────────────────────────────────────────────
+   Final layer over the sky palette: consistent radii, status chips, a card
+   for overview tasks, softer focus rings and tactile hover states. */
+:root{--prism:linear-gradient(120deg,#4aa3e8 0%,#6f8cf0 55%,#9b7ff0 100%);--prism-on:#101d39;--r-lg:26px;--r-md:18px;--r-sm:12px;--ease:cubic-bezier(.2,.8,.2,1)}
+.dial-primary,.dial-secondary,.quota-value,.big-number,.nav-count,.log-row time,.gauge-reset,.job-body p{font-variant-numeric:tabular-nums}
+.brand span{background:linear-gradient(120deg,#24669b 0%,#4a53a1 55%,#673d9c 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.toolbar-sync{padding:5px 12px;border-radius:999px;background:#ffffff8c;border:1px solid #ffffffe6;box-shadow:0 2px 8px -4px #32568826;gap:8px}
+.toolbar-sync .status-dot{width:6px;height:6px;box-shadow:0 0 0 3px #2fae7a22;animation:qp-pulse 2.4s ease-in-out infinite}
+@keyframes qp-pulse{50%{box-shadow:0 0 0 5px #2fae7a00}}
+
+/* Navigation */
+.nav-item{transition:background .25s var(--ease),color .2s,box-shadow .25s}
+.nav-item.active{background:linear-gradient(180deg,#ffffffe6,#ffffffa6);color:#1f5f8b;border-color:#ffffff;box-shadow:0 4px 12px -6px #2f6c9a40,inset 0 1px 0 #fff}
+.nav-count{margin-left:2px;min-width:18px;height:18px;line-height:18px;padding:0 5px;border-radius:9px;font-weight:600}
+.nav-item.active .nav-count{background:var(--prism);color:var(--prism-on)}
+
+/* Surfaces */
+.gauge-provider.quota-card,.limits-grid .quota-card,.section-card,.glass:not(dialog):not(.toast){border-radius:var(--r-lg);transition:box-shadow .3s var(--ease),transform .3s var(--ease)}
+.gauge-provider.quota-card:hover,.limits-grid .quota-card:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 18px 36px -22px #32568855}
+.sheet-jobs{margin-top:2px;padding:20px 22px;border:1px solid #ffffffeb;border-radius:var(--r-lg);background:linear-gradient(145deg,#f8fdffd0,#eaf5ffb0);box-shadow:inset 0 1px 0 #fff,0 10px 25px -18px #32568830}
+.paired-dial{filter:drop-shadow(0 4px 8px #4aa3e826)}
+.dial-primary{font-weight:700}
+.dial-refresh{border-radius:50%;transition:background .2s,transform .4s var(--ease)}.dial-refresh:hover{background:#4aa3e81a;transform:rotate(90deg)}
+
+/* Buttons */
+.button{font-weight:600;transition:background .2s,border-color .2s,box-shadow .25s,transform .15s,filter .2s}
+.primary{background:var(--prism);color:var(--prism-on);border-color:#ffffff80;box-shadow:inset 0 1px 0 #ffffff70,0 8px 18px -8px #4a7fe0aa}
+.primary:hover{background:var(--prism);filter:brightness(1.06);box-shadow:inset 0 1px 0 #ffffff80,0 10px 22px -8px #4a7fe0cc}
+.secondary:hover{transform:translateY(-1px)}
+.text-button svg{transition:transform .25s var(--ease)}.text-button:hover svg{transform:translateX(3px)}
+.icon-button.danger:hover{background:#e5484d14;color:#c2353b;border-color:#e5484d33}
+
+/* Jobs & activity */
+.job-icon,.empty-icon{width:32px;height:32px;border-radius:10px}
+.job-row.antigravity .job-icon{color:#6a5cc8;background:#8f7ff01f}
+.job-body h3{font-weight:650}
+.job-status{padding:3px 10px;border-radius:999px;font-weight:600;background:#4aa3e81a;color:#2a6f9e;box-shadow:inset 0 0 0 1px #4aa3e833}
+.job-status.waiting,.job-status.cooldown{background:#f5a6231a;color:#9a5b00;box-shadow:inset 0 0 0 1px #f5a62340}
+.job-status.dispatching,.job-status.running{background:#8f7ff01f;color:#5a4bb8;box-shadow:inset 0 0 0 1px #8f7ff040}
+.job-status.completed{background:#2fae7a1a;color:#1d7a55;box-shadow:inset 0 0 0 1px #2fae7a40}
+.job-status.paused{background:#7a8a9a14;color:var(--ink-3);box-shadow:inset 0 0 0 1px #7a8a9a2a}
+.job-status.attention{background:#e5484d14;color:#b4282e;box-shadow:inset 0 0 0 1px #e5484d33}
+.job-message{border-radius:var(--r-sm)!important;border-left:2px solid #6f8cf099}
+.log-row svg{box-sizing:content-box;width:14px;height:14px;padding:7px;margin-top:0;border-radius:50%;background:#2fae7a17;flex-shrink:0}
+.log-row.info svg{color:#2f7fc0;background:#4aa3e81a}
+.log-row.error svg,.log-row.warning svg{background:#f5a6231a}
+.info-note,.help-bar{border-radius:var(--r-md)}
+
+/* Settings & fields */
+.setting-row{padding:16px 0}
+.setting-row select{min-width:150px;max-width:220px}
+.about-logo img{filter:drop-shadow(0 10px 20px #6f8cf055)}
+input:not([type=checkbox]),select,textarea{transition:border-color .2s,box-shadow .2s,background .2s}
+input:not([type=checkbox]):focus,select:focus,textarea:focus{border-color:#4aa3e8;box-shadow:0 0 0 4px #4aa3e826}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #286a9e;outline-offset:2px}
+input[role=switch]{transition:background .25s var(--ease)}
+dialog{border-radius:var(--r-lg)}
+dialog[open]{animation:qp-pop .28s var(--ease)}
+@keyframes qp-pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+.toast{border-radius:var(--r-md)}
+
+main::-webkit-scrollbar,dialog::-webkit-scrollbar{width:10px}
+main::-webkit-scrollbar-thumb,dialog::-webkit-scrollbar-thumb{background:#5f8fb040;border:3px solid transparent;border-radius:10px;background-clip:padding-box}
+main::-webkit-scrollbar-thumb:hover{background-color:#5f8fb070}
+main::-webkit-scrollbar-track{background:transparent}
+
+body.solid .sheet-jobs{background:#f2faff}
+@media(prefers-reduced-transparency:reduce){.sheet-jobs{background:#f2faff}}
+@media(max-width:740px){.setting-row select{min-width:min(150px,45%);max-width:min(220px,45%)}}
+@media(forced-colors:active){.brand span{background:none;color:CanvasText!important}}
+@media(prefers-reduced-motion:reduce){.gauge-provider.quota-card:hover,.limits-grid .quota-card:hover,.secondary:hover,.dial-refresh:hover,.text-button:hover svg{transform:none}*,*::before,*::after{animation:none!important}}

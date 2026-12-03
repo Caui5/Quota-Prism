@@ -1,6 +1,6 @@
 {
   "name": "quota-prism",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "Local quota monitor and reset-aware project continuation for Codex and Antigravity",
   "main": "src/main.cjs",
   "private": true,

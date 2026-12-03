@@ -120,10 +120,10 @@ final class QuotaApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             let line = buffer.prefix(upTo:end); buffer.removeSubrange(...end)
             guard var object = try? JSONSerialization.jsonObject(with:line) as? [String:Any] else { continue }
             if var state=object["data"] as? [String:Any], object["event"] as? String == "state" {
-                state=withActualLogin(state);object["data"]=state
+                state=withHostMetadata(state);object["data"]=state
             }
             if var result=object["result"] as? [String:Any],let state=result["data"] as? [String:Any],state["providers"] != nil {
-                result["data"]=withActualLogin(state);object["result"]=result
+                result["data"]=withHostMetadata(state);object["result"]=result
             }
             if object["event"] as? String == "state" {
                 rebuildMenu(object["menu"] as? [[String:Any]] ?? [])
@@ -132,8 +132,9 @@ final class QuotaApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             if ready { sendToWeb(object) }
         }
     }
-    func withActualLogin(_ input:[String:Any]) -> [String:Any] {
+    func withHostMetadata(_ input:[String:Any]) -> [String:Any] {
         var state=input
+        state["appVersion"] = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
         if var settings=state["settings"] as? [String:Any] {settings["launchAtLogin"]=SMAppService.mainApp.status == .enabled;state["settings"]=settings}
         return state
     }

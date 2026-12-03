@@ -57,3 +57,123 @@ body.solid .app-shell{background:#1c1c1e}body.solid .glass,body.solid .gauge-pro
 .sheet-lower-grid{grid-template-columns:1fr}.sheet-jobs{padding:20px 22px}
 
 .gauge-sheet.single-provider{grid-template-columns:minmax(0,580px);justify-content:center}.limits-grid.single-provider{grid-template-columns:minmax(0,640px);justify-content:center}
+
+
+/* ── UI polish · prism glass ─────────────────────────────────────────────
+   Final layer over the smoked-glass theme: one radius scale, prism accents,
+   calmer navigation, status chips and tactile hover states. */
+:root{--prism:linear-gradient(120deg,#5aa8ff 0%,#8b7cff 52%,#d58cff 100%);--prism-soft:linear-gradient(120deg,#5aa8ff26,#8b7cff26 52%,#d58cff1f);--prism-on:#101d39;--r-lg:26px;--r-md:18px;--r-sm:12px;--codex:#5aa8ff;--antigravity:#a593ff;--ease:cubic-bezier(.2,.8,.2,1)}
+::selection{background:#6f8dff66;color:#fff}
+input,textarea{caret-color:#8fb8ff}
+.dial-primary,.dial-secondary,.sheet-usage-numbers strong,.quota-value,.big-number,.nav-count,.log-row time,.gauge-reset,.job-body p{font-variant-numeric:tabular-nums}
+
+/* Window chrome */
+.app-shell{background:radial-gradient(120% 70% at 0 0,#4d7cff14,transparent 60%),radial-gradient(90% 70% at 100% 100%,#b26cff12,transparent 60%),rgba(19,19,22,.46)}
+.brand{gap:12px}.brand span{background:var(--prism);-webkit-background-clip:text;background-clip:text;color:transparent!important;margin-left:.28em}
+.brand small{color:#a9a9b3;letter-spacing:.4px}
+.brand-mark{background:linear-gradient(150deg,#26365a,#191d2e);border-color:#9fc6ff40;box-shadow:inset 0 1px 0 #ffffff2e,0 6px 18px -6px #4d7cff55}
+.toolbar-sync{padding:6px 12px;border:1px solid #ffffff14;border-radius:999px;background:#ffffff08;gap:8px}
+.toolbar-sync .status-dot,footer .status-dot{width:6px;height:6px;box-shadow:0 0 0 3px #77dfb522,0 0 8px #77dfb5aa;animation:qp-pulse 2.4s ease-in-out infinite}
+.toolbar-sync .status-dot.error,footer .status-dot.error{box-shadow:0 0 0 3px #ffd08a22,0 0 8px #ffd08aaa}
+@keyframes qp-pulse{50%{box-shadow:0 0 0 5px #77dfb500,0 0 4px #77dfb566}}
+
+/* Navigation: frosted pill instead of a stark white block */
+.view-tabs{padding:4px;gap:4px;border-radius:20px;background:#1c1c1f8c;border-color:#ffffff1c;box-shadow:inset 0 1px 0 #ffffff12,0 8px 24px -16px #000c}
+.nav-item{min-height:36px;border-radius:16px;color:#b9b9c2;gap:7px;transition:background .25s var(--ease),color .2s,box-shadow .25s}
+.nav-item svg{opacity:.8;transition:opacity .2s,color .2s}
+.nav-item:hover{background:#ffffff0d;color:#f2f2f6}
+.nav-item.active,.nav-item.active:hover{background:linear-gradient(180deg,#ffffff2b,#ffffff14);color:#fff;border-color:#ffffff2e;box-shadow:inset 0 1px 0 #ffffff40,0 6px 16px -8px #000c}
+.nav-item.active svg{opacity:1;color:#9cc7ff}
+.nav-count{margin-left:2px;min-width:18px;height:18px;line-height:18px;padding:0 5px;border-radius:9px;font-size:10px;font-weight:600;background:#ffffff1a;color:#e6e6ec}
+.nav-item.active .nav-count{background:var(--prism);color:var(--prism-on)}
+
+/* Headings */
+h1,.sheet-heading h1{font-size:26px;letter-spacing:-.6px}
+.sheet-heading p,.page-head p{color:#a9a9b3}
+.page-head{margin-bottom:22px}
+
+/* Surfaces: one radius scale, lit top edge, soft lift on hover */
+.gauge-provider.quota-card,.glass,.sheet-usage,.sheet-jobs,.summary-strip,.section-card,.quota-panel,.limits-grid .quota-card{border-radius:var(--r-lg);border-color:#ffffff24;background:linear-gradient(160deg,rgba(64,64,70,.70),rgba(38,38,42,.58));box-shadow:inset 0 1px 0 #ffffff26,0 18px 40px -26px #000e;transition:border-color .3s var(--ease),box-shadow .3s var(--ease),transform .3s var(--ease)}
+.gauge-provider.quota-card:hover,.limits-grid .quota-card:hover{border-color:#ffffff3a;transform:translateY(-2px);box-shadow:inset 0 1px 0 #ffffff30,0 24px 48px -26px #000}
+.gauge-provider.quota-card::before{left:18%;right:18%;height:1px;filter:none;background:linear-gradient(90deg,transparent,#5aa8ffaa,#b18cffaa,transparent)}
+.gauge-provider.quota-card.antigravity::before{background:linear-gradient(90deg,transparent,#a593ffaa,#e19cffaa,transparent)}
+.gauge-provider+.gauge-provider{border-left-color:#ffffff24}
+.toast{border-radius:var(--r-md);box-shadow:0 18px 40px -16px #000c,inset 0 1px 0 #ffffff26}
+
+/* Dials: luminous rings, quieter tracks */
+.paired-dial{filter:drop-shadow(0 0 10px #4f8fff33)}
+.antigravity .paired-dial{filter:drop-shadow(0 0 10px #9a7cff38)}
+.dial-track{stroke:#ffffff10}.dial-track.inner{stroke:#ffffff0b}
+.dial-progress{stroke:#5aa8ff}.dial-progress.inner{stroke:#b6a6ff}
+.dial-progress.low,.dial-progress.inner.low{stroke:var(--warn)}.dial-progress.critical,.dial-progress.inner.critical{stroke:var(--down)}
+.dial-progress.unknown,.dial-progress.inner.unknown,.dial-progress[stroke-dashoffset="100"]{stroke:transparent}
+.dial-primary{font-weight:700;letter-spacing:-1.2px}
+.dial-legend i{background:#5aa8ff;box-shadow:0 0 6px #5aa8ffaa}.dial-legend .inner i{background:#b6a6ff;box-shadow:0 0 6px #b6a6ffaa}
+.dial-refresh{border-radius:50%;transition:background .2s,color .2s,transform .4s var(--ease)}.dial-refresh:hover{background:#ffffff14;color:#fff;transform:rotate(90deg)}
+.gauge-provider-name{font-weight:650;letter-spacing:-.4px}
+.gauge-reset>span:first-child{color:#9d9da7}
+.gauge-group select{border-radius:999px;padding-left:14px}
+
+/* Quota bars */
+.quota-bar>span,.meter-segment>span{background:linear-gradient(90deg,#5aa8ff,#8fb8ff)}
+.antigravity .quota-bar>span,.antigravity .meter-segment>span{background:linear-gradient(90deg,#9a86ff,#c6b6ff)}
+.quota-bar.low>span,.window-meter.low .meter-segment>span{background:var(--warn)}
+.plan-badge{border-radius:6px;background:var(--prism-soft);border-color:#a9b8ff40;color:#e8e6ff}
+
+/* Buttons */
+.button{font-weight:600;transition:background .2s,border-color .2s,box-shadow .25s,transform .15s}
+.primary{background:var(--prism);color:var(--prism-on);border-color:#ffffff38;box-shadow:inset 0 1px 0 #ffffff55,0 8px 20px -8px #7a7cffaa}
+.primary:hover{background:var(--prism);filter:brightness(1.08);border-color:#ffffff60;box-shadow:inset 0 1px 0 #ffffff66,0 10px 26px -8px #8b7cffcc}
+.secondary:hover{transform:translateY(-1px)}
+.text-button{color:#9cc7ff;transition:color .2s,gap .2s}.text-button svg{transition:transform .25s var(--ease)}.text-button:hover svg{transform:translateX(3px)}
+.icon-button{border-radius:10px;transition:background .2s,color .2s,border-color .2s}
+.icon-button.danger:hover{background:#ff6b7a1f;color:#ff9aa4;border-color:#ff6b7a40}
+
+/* Jobs & activity */
+.job-icon,.empty-icon{width:32px;height:32px;border-radius:10px;background:#5aa8ff1f;color:#9cc7ff;box-shadow:inset 0 0 0 1px #5aa8ff33}
+.job-row.antigravity .job-icon{background:#a593ff1f;color:#c6b8ff;box-shadow:inset 0 0 0 1px #a593ff33}
+.job-body h3{font-weight:600}
+.job-status{padding:3px 10px;border-radius:999px;font-weight:600;background:#5aa8ff1a;color:#a8d0ff;box-shadow:inset 0 0 0 1px #5aa8ff30}
+.job-status.waiting,.job-status.cooldown{background:#ffd08a17;color:#ffd9a0;box-shadow:inset 0 0 0 1px #ffd08a30}
+.job-status.dispatching,.job-status.running{background:#a593ff1f;color:#d0c6ff;box-shadow:inset 0 0 0 1px #a593ff38}
+.job-status.completed{background:#77dfb51a;color:#a6ecd0;box-shadow:inset 0 0 0 1px #77dfb530}
+.job-status.paused{background:#ffffff0d;color:var(--ink-3);box-shadow:inset 0 0 0 1px #ffffff1a}
+.job-status.attention{background:#ff999f1a;color:#ffb3b8;box-shadow:inset 0 0 0 1px #ff999f33}
+.job-message{border-radius:var(--r-sm)!important;border-left:2px solid #8b7cff99;background:#ffffff07!important}
+.log-row svg{box-sizing:content-box;width:14px;height:14px;padding:7px;margin-top:0;border-radius:50%;background:#77dfb51a;flex-shrink:0}
+.log-row.info svg{color:#9cc7ff;background:#5aa8ff1a}
+.log-row.error svg,.log-row.warning svg{background:#ffd08a1a}
+.log-row time{color:#8e8e98}
+.info-note,.help-bar{border-radius:var(--r-md);background:linear-gradient(120deg,#5aa8ff12,#8b7cff0d);border-color:#8fb8ff26}
+.empty-state .empty-icon{width:44px;height:44px;border-radius:14px}
+
+/* Settings */
+.setting-row{padding:16px 0}
+.setting-row b{font-weight:600}
+.setting-row select{min-width:150px;max-width:220px}
+.about-logo img{filter:drop-shadow(0 10px 24px #7a7cff66)}
+
+/* Fields & dialog */
+input:not([type=checkbox]),select,textarea,.gauge-group select{transition:border-color .2s,background .2s,box-shadow .2s}
+input:not([type=checkbox]):hover,select:hover,textarea:hover{border-color:#ffffff52}
+input:not([type=checkbox]):focus,select:focus,textarea:focus{border-color:#8fb8ff;background:#ffffff12;box-shadow:0 0 0 4px #5aa8ff26}
+input[role=switch]{transition:background .25s var(--ease)}
+input[role=switch]:checked{background:linear-gradient(120deg,#34c759,#30d1a0)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #8fb8ff;outline-offset:2px}
+dialog{border-radius:var(--r-lg);border-color:#ffffff30}
+dialog[open]{animation:qp-pop .28s var(--ease)}
+@keyframes qp-pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+footer{color:#9d9da7}
+
+/* Thin overlay scrollbars */
+main::-webkit-scrollbar,dialog::-webkit-scrollbar{width:10px}
+main::-webkit-scrollbar-thumb,dialog::-webkit-scrollbar-thumb{background:#ffffff24;border:3px solid transparent;border-radius:10px;background-clip:padding-box}
+main::-webkit-scrollbar-thumb:hover{background-color:#ffffff40}
+main::-webkit-scrollbar-track{background:transparent}
+
+/* Solid / reduced transparency keep the same shape */
+body.solid .gauge-provider.quota-card,body.solid .glass,body.solid .sheet-usage,body.solid .sheet-jobs,body.solid .section-card,body.solid .limits-grid .quota-card{background:#2c2c30}
+@media(prefers-reduced-transparency:reduce){.gauge-provider.quota-card,.glass,.sheet-usage,.sheet-jobs,.section-card,.limits-grid .quota-card{background:#2c2c30}}
+@media(max-width:740px){.setting-row select{min-width:min(150px,45%);max-width:min(220px,45%)}}
+@media(forced-colors:active){.brand span{background:none;color:CanvasText!important}}
+@media(prefers-reduced-motion:reduce){.gauge-provider.quota-card:hover,.limits-grid .quota-card:hover,.secondary:hover,.dial-refresh:hover,.text-button:hover svg{transform:none}}
