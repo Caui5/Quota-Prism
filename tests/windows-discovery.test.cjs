@@ -11,8 +11,14 @@ test('Windows discovers Codex npm native binaries for x64 and arm64',()=>{
   }
 });
 test('Windows resolves a native CLI from PATH without using a cmd shim',()=>{
-  const expected=path.join('C:/Program Files/Codex/resources','codex.exe');
-  assert.equal(discoverCodex(undefined,{...base,env:{PATH:'C:/Program Files/Codex/resources'},exists:p=>p===expected}),expected);
+  // The lookup reads the host PATH format. Build the fixture with the host's
+  // separator so the Windows discovery branch can also be tested on macOS.
+  const cliDirectory=path.resolve('Program Files','Codex','resources');
+  const firstDirectory=path.resolve('Program Files','Other CLI');
+  const expected=path.join(cliDirectory,'codex.exe');
+  const shim=path.join(firstDirectory,'codex.cmd');
+  const env={PATH:[firstDirectory,`"${cliDirectory}"`].join(path.delimiter)};
+  assert.equal(discoverCodex(undefined,{...base,env,exists:p=>p===shim||p===expected}),expected);
   assert.equal(discoverCodex(undefined,{...base,exists:()=>false}),'codex.exe');
 });
 test('Windows discovers Antigravity companion under the user home despite redirected LOCALAPPDATA',()=>{
